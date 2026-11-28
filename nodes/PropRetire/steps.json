@@ -1,0 +1,1327 @@
+{
+  "steps": [
+    {
+      "id": "findClients",
+      "label": "Find client",
+      "help": "Up to 20 of the business's clients, newest first, by an address they hold, your tool's id or PropRetire's own.",
+      "kind": "search",
+      "method": "GET",
+      "path": "/clients",
+      "permission": "read",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email",
+          "help": "A client's contact email, or one of their saved contacts' emails. Case doesn't matter.",
+          "type": "string",
+          "in": "query"
+        },
+        {
+          "name": "externalId",
+          "label": "ID in your tool",
+          "help": "The id your tool gave the client, as sent in Add client's externalId.",
+          "type": "string",
+          "in": "query"
+        },
+        {
+          "name": "id",
+          "label": "ID",
+          "help": "PropRetire's own id for the client, as Add client answers it.",
+          "type": "string",
+          "in": "query"
+        }
+      ]
+    },
+    {
+      "id": "addClients",
+      "label": "Add client",
+      "help": "Adds up to 100 clients as rows of a file are added, with the same checks and limit.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients",
+      "permission": "",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "help": "Their first name, or the whole name.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "lastName",
+          "label": "Last name",
+          "help": "Their last name, joined after name.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "help": "Their own email. A row whose email another client already has is not added, as email_taken.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "externalId",
+          "label": "ID in your tool",
+          "help": "Your tool's own id for them, which events carry back.",
+          "type": "string",
+          "in": "body"
+        }
+      ],
+      "one": "clients",
+      "operationId": true
+    },
+    {
+      "id": "updateClient",
+      "label": "Update client",
+      "help": "Changes a client's name or your tool's id for them.",
+      "kind": "action",
+      "method": "PATCH",
+      "path": "/clients/{portfolioId}",
+      "permission": "write",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "help": "The first name, or the whole name. Needed whenever lastName is sent.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "lastName",
+          "label": "Last name",
+          "help": "Joined after name. A client holds one name, so a name sent without lastName replaces all of it.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "externalId",
+          "label": "ID in your tool",
+          "help": "Your tool's id. An empty string clears it. Null or left out keeps it.",
+          "type": "string",
+          "in": "body"
+        }
+      ]
+    },
+    {
+      "id": "addContact",
+      "label": "Add contact",
+      "help": "Saves one more address a report may go to.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients/{portfolioId}/contacts",
+      "permission": "send",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "help": "Their email. An email already saved on the client takes the kind sent.",
+          "type": "string",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "help": "Who they are. Never client, which is the client's own contact email.",
+          "type": "string",
+          "in": "body",
+          "required": true,
+          "choices": [
+            {
+              "value": "accountant",
+              "label": "Accountant"
+            },
+            {
+              "value": "tax_agent",
+              "label": "Tax agent"
+            },
+            {
+              "value": "broker",
+              "label": "Broker"
+            },
+            {
+              "value": "buyers_agent",
+              "label": "Buyers' agent"
+            },
+            {
+              "value": "selling_agent",
+              "label": "Selling agent"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            },
+            {
+              "value": "partner",
+              "label": "Partner"
+            },
+            {
+              "value": "family",
+              "label": "Family"
+            },
+            {
+              "value": "property_manager",
+              "label": "Property manager"
+            },
+            {
+              "value": "quantity_surveyor",
+              "label": "Quantity surveyor"
+            },
+            {
+              "value": "conveyancer",
+              "label": "Conveyancer"
+            },
+            {
+              "value": "solicitor",
+              "label": "Solicitor"
+            },
+            {
+              "value": "adviser",
+              "label": "Adviser"
+            },
+            {
+              "value": "co_owner",
+              "label": "Co-owner"
+            },
+            {
+              "value": "smsf_auditor",
+              "label": "SMSF auditor"
+            },
+            {
+              "value": "insurer",
+              "label": "Insurer"
+            },
+            {
+              "value": "lender",
+              "label": "Lender"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sendReport",
+      "label": "Send report",
+      "help": "Sends a report by email to the client's saved contacts, with the same checks and limits as sending it in PropRetire.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients/{portfolioId}/reports",
+      "permission": "send",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "confirmedRecipientEmails",
+          "label": "Confirmed recipient emails",
+          "help": "One to five, each saved on the client: their contact email, or a contact Add contact saved. Add contact first for anyone else.",
+          "type": "string",
+          "in": "body",
+          "required": true,
+          "list": true
+        },
+        {
+          "name": "accessDays",
+          "label": "Access ends after (days)",
+          "help": "Days the link works, from 1 to 30. 14 when left out.",
+          "type": "integer",
+          "in": "body"
+        },
+        {
+          "name": "message",
+          "label": "Message",
+          "help": "A note in the email and on the report page, up to 2,000 characters. A tax file number in it is refused.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "documents",
+          "label": "Documents",
+          "help": "The documents to send, each named once.",
+          "type": "object",
+          "in": "body",
+          "required": true,
+          "list": true,
+          "fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "type": "string",
+              "in": "",
+              "required": true,
+              "choices": [
+                {
+                  "value": "portfolio_position",
+                  "label": "Portfolio position"
+                },
+                {
+                  "value": "current_cashflow",
+                  "label": "Current cashflow"
+                },
+                {
+                  "value": "property_performance",
+                  "label": "Property performance"
+                },
+                {
+                  "value": "retirement",
+                  "label": "Future cashflow"
+                },
+                {
+                  "value": "financial_year_review",
+                  "label": "Financial year review"
+                },
+                {
+                  "value": "accountant_pack",
+                  "label": "Accountant pack"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "operationId": true
+    },
+    {
+      "id": "askForRecords",
+      "label": "Ask for records",
+      "help": "Asks the client for their records by email, as Ask for records does in PropRetire.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients/{portfolioId}/requests",
+      "permission": "send",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "recipientEmail",
+          "label": "Recipient email",
+          "help": "The client's own contact email. A request goes to no other saved contact.",
+          "type": "string",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "message",
+          "label": "Message",
+          "help": "A note in the email to the client, up to 2,000 characters.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "accessDays",
+          "label": "Access ends after (days)",
+          "help": "Days the link works, from 1 to 30. 14 when left out.",
+          "type": "integer",
+          "in": "body"
+        },
+        {
+          "name": "dueOn",
+          "label": "Due on",
+          "help": "The day the client is asked to reply by, today or later.",
+          "type": "date",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "sections",
+          "label": "Sections",
+          "help": "What the client fills in, each once, with legal_owners first. Empty or left out with a pack.",
+          "type": "string",
+          "in": "body",
+          "list": true,
+          "choices": [
+            {
+              "value": "legal_owners",
+              "label": "Legal owners"
+            },
+            {
+              "value": "smsf_records",
+              "label": "SMSF records"
+            },
+            {
+              "value": "other_assets",
+              "label": "Other assets"
+            },
+            {
+              "value": "properties",
+              "label": "Properties"
+            },
+            {
+              "value": "loans",
+              "label": "Loans"
+            },
+            {
+              "value": "income",
+              "label": "Income"
+            },
+            {
+              "value": "living_expenses",
+              "label": "Living expenses"
+            }
+          ]
+        },
+        {
+          "name": "financialYear",
+          "label": "Financial year",
+          "help": "Makes it a tax-time request, such as 2025-26. Needed with the accountant pack.",
+          "type": "string",
+          "in": "body"
+        },
+        {
+          "name": "pack",
+          "label": "Pack",
+          "help": "Asks for exactly the documents that pack is missing, and no section. Refused when nothing is missing.",
+          "type": "string",
+          "in": "body",
+          "choices": [
+            {
+              "value": "accountant",
+              "label": "Accountant"
+            }
+          ]
+        },
+        {
+          "name": "repeatMonths",
+          "label": "Ask again every (months)",
+          "help": "With a pack, 3 or 12 asks again every quarter or year for only what is still missing, in the first request's email thread. 0 or left out asks once.",
+          "type": "integer",
+          "in": "body"
+        },
+        {
+          "name": "reminderDays",
+          "label": "Remind every (days)",
+          "help": "Days between reminders to the client: 3, 7 or 14, or 0 for none. 7 when left out. Each goes from 10 am Sydney time, names only the sections still open, and they stop once every section is in, or after 6 in a round.",
+          "type": "integer",
+          "in": "body"
+        }
+      ],
+      "operationId": true
+    },
+    {
+      "id": "startSchedule",
+      "label": "Start schedule",
+      "help": "Reports that go on their own, to saved contacts.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients/{portfolioId}/report-schedules",
+      "permission": "send",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "help": "Up to 120 characters.",
+          "type": "string",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "cadence",
+          "label": "Cadence",
+          "type": "string",
+          "in": "body",
+          "required": true,
+          "choices": [
+            {
+              "value": "monthly",
+              "label": "Monthly"
+            },
+            {
+              "value": "quarterly",
+              "label": "Quarterly"
+            },
+            {
+              "value": "half-yearly",
+              "label": "Half yearly"
+            },
+            {
+              "value": "yearly",
+              "label": "Yearly"
+            },
+            {
+              "value": "financial-year",
+              "label": "Financial year"
+            }
+          ]
+        },
+        {
+          "name": "firstRunOn",
+          "label": "First send on",
+          "help": "The day of the first send.",
+          "type": "date",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "documents",
+          "label": "Documents",
+          "help": "The documents each run sends, each named once.",
+          "type": "object",
+          "in": "body",
+          "required": true,
+          "list": true,
+          "fields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "type": "string",
+              "in": "",
+              "required": true,
+              "choices": [
+                {
+                  "value": "portfolio_position",
+                  "label": "Portfolio position"
+                },
+                {
+                  "value": "current_cashflow",
+                  "label": "Current cashflow"
+                },
+                {
+                  "value": "property_performance",
+                  "label": "Property performance"
+                },
+                {
+                  "value": "retirement",
+                  "label": "Future cashflow"
+                },
+                {
+                  "value": "financial_year_review",
+                  "label": "Financial year review"
+                },
+                {
+                  "value": "accountant_pack",
+                  "label": "Accountant pack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "confirmedRecipientEmails",
+          "label": "Confirmed recipient emails",
+          "help": "One to five, each already saved on the client. Each run sends each one their own report and link.",
+          "type": "string",
+          "in": "body",
+          "required": true,
+          "list": true
+        },
+        {
+          "name": "accessDays",
+          "label": "Access ends after (days)",
+          "help": "Days each report's link works, from 1 to 30. 14 when left out.",
+          "type": "integer",
+          "in": "body"
+        },
+        {
+          "name": "message",
+          "label": "Message",
+          "help": "A note in each email, up to 2,000 characters.",
+          "type": "string",
+          "in": "body"
+        }
+      ],
+      "operationId": true
+    },
+    {
+      "id": "findProperties",
+      "label": "Find property",
+      "help": "Up to 100 of the client's properties not sold, by name, or those whose name, street or suburb holds query.",
+      "kind": "search",
+      "method": "GET",
+      "path": "/clients/{portfolioId}/properties",
+      "permission": "read",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "query",
+          "label": "Query",
+          "help": "Part of a property's name, street or suburb. Left out, every property not sold.",
+          "type": "string",
+          "in": "query"
+        }
+      ]
+    },
+    {
+      "id": "findResults",
+      "label": "Find results",
+      "help": "The position and current cashflow, with their headline figures as they stand.",
+      "kind": "search",
+      "method": "GET",
+      "path": "/clients/{portfolioId}/results",
+      "permission": "read",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "findRecords",
+      "label": "Find records",
+      "help": "The client's people, properties, loans and living costs as they stand, in the shape Add drafts takes, each with its id.",
+      "kind": "search",
+      "method": "GET",
+      "path": "/clients/{portfolioId}/records",
+      "permission": "read",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "addDrafts",
+      "label": "Add drafts",
+      "help": "Holds what your tool knows of a client as drafts in To review, where someone at your firm accepts or declines each.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients/{portfolioId}/drafts",
+      "permission": "write",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "people",
+          "label": "People",
+          "help": "Up to 10.",
+          "type": "object",
+          "in": "body",
+          "list": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "help": "Their name, or the company's, trust's or fund's, up to 200 characters.",
+              "type": "string",
+              "in": "",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "help": "Left out, a person. smsf is a self managed super fund.",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "individual",
+                  "label": "Individual"
+                },
+                {
+                  "value": "company",
+                  "label": "Company"
+                },
+                {
+                  "value": "trust",
+                  "label": "Trust"
+                },
+                {
+                  "value": "smsf",
+                  "label": "SMSF"
+                }
+              ]
+            },
+            {
+              "name": "dateOfBirth",
+              "label": "Date of birth",
+              "help": "The person's date of birth. Not needed to go through in one press.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "incomes",
+              "label": "Incomes",
+              "help": "Up to 20. What the person is paid.",
+              "type": "object",
+              "in": "",
+              "list": true,
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "help": "What it is called, up to 200 characters.",
+                  "type": "string",
+                  "in": "",
+                  "required": true
+                },
+                {
+                  "name": "amountCents",
+                  "label": "Amount in cents",
+                  "help": "How much each time it is paid, in cents.",
+                  "type": "integer",
+                  "in": "",
+                  "required": true
+                },
+                {
+                  "name": "frequency",
+                  "label": "Frequency",
+                  "help": "yearly is taken as annual.",
+                  "type": "string",
+                  "in": "",
+                  "required": true,
+                  "choices": [
+                    {
+                      "value": "weekly",
+                      "label": "Weekly"
+                    },
+                    {
+                      "value": "fortnightly",
+                      "label": "Fortnightly"
+                    },
+                    {
+                      "value": "monthly",
+                      "label": "Monthly"
+                    },
+                    {
+                      "value": "quarterly",
+                      "label": "Quarterly"
+                    },
+                    {
+                      "value": "annual",
+                      "label": "Annual"
+                    },
+                    {
+                      "value": "yearly",
+                      "label": "Yearly"
+                    }
+                  ]
+                },
+                {
+                  "name": "effectiveFrom",
+                  "label": "Effective from",
+                  "help": "The day it starts.",
+                  "type": "date",
+                  "in": ""
+                },
+                {
+                  "name": "category",
+                  "label": "Category",
+                  "help": "An income's alone: employment for pay from a job.",
+                  "type": "string",
+                  "in": "",
+                  "choices": [
+                    {
+                      "value": "employment",
+                      "label": "Employment"
+                    },
+                    {
+                      "value": "other",
+                      "label": "Other"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "superBalanceCents",
+              "label": "Super balance in cents",
+              "help": "The person's super, in one account.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "cashCents",
+              "label": "Cash in cents",
+              "help": "The person's cash, in one account in their name alone.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "balanceDate",
+              "label": "Balance date",
+              "help": "The day super and cash are at. Needed with either.",
+              "type": "date",
+              "in": ""
+            }
+          ]
+        },
+        {
+          "name": "properties",
+          "label": "Properties",
+          "help": "Up to 20.",
+          "type": "object",
+          "in": "body",
+          "list": true,
+          "fields": [
+            {
+              "name": "address",
+              "label": "Address",
+              "help": "Its address, up to 200 characters. Without a suburb, state and postcode, the review asks for them.",
+              "type": "string",
+              "in": "",
+              "required": true
+            },
+            {
+              "name": "valueCents",
+              "label": "Value in cents",
+              "help": "What it is worth, in cents, on valueDate.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "valueDate",
+              "label": "Value date",
+              "help": "The day valueCents is at. Left out with a value, the review asks for it.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "purchasePriceCents",
+              "label": "Purchase price in cents",
+              "help": "What it was bought for, in cents. Left out, the review asks for it.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "contractDate",
+              "label": "Contract date",
+              "help": "The day of the purchase contract. Left out, the review asks for it.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "settlementDate",
+              "label": "Settlement date",
+              "help": "The day the purchase settled. Not needed to go through in one press.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "use",
+              "label": "Use",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "home",
+                  "label": "Home"
+                },
+                {
+                  "value": "rental",
+                  "label": "Rental"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            },
+            {
+              "name": "rentCents",
+              "label": "Rent in cents",
+              "help": "The rent, in cents, each rentFrequency.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "rentFrequency",
+              "label": "Rent frequency",
+              "help": "Rent is kept by the week, so a rent sent by the fortnight, month, quarter or year becomes the same rent each week and can read back a few cents apart over a year. Send it weekly to keep it exact. yearly is taken as annual.",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "weekly",
+                  "label": "Weekly"
+                },
+                {
+                  "value": "fortnightly",
+                  "label": "Fortnightly"
+                },
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                },
+                {
+                  "value": "quarterly",
+                  "label": "Quarterly"
+                },
+                {
+                  "value": "annual",
+                  "label": "Annual"
+                },
+                {
+                  "value": "yearly",
+                  "label": "Yearly"
+                }
+              ]
+            },
+            {
+              "name": "owners",
+              "label": "Owners",
+              "help": "Up to 10.",
+              "type": "object",
+              "in": "",
+              "list": true,
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "help": "The owner's name. In drafts, a name not sent in people is asked in the review, never made.",
+                  "type": "string",
+                  "in": "",
+                  "required": true
+                },
+                {
+                  "name": "sharePercent",
+                  "label": "Share percent",
+                  "help": "Their share, above 0 and up to 100. In drafts, two owners sent with no shares are taken as half each.",
+                  "type": "number",
+                  "in": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "loans",
+          "label": "Loans",
+          "help": "Up to 20.",
+          "type": "object",
+          "in": "body",
+          "list": true,
+          "fields": [
+            {
+              "name": "lender",
+              "label": "Lender",
+              "help": "Who lent it, up to 200 characters. Left out, the review asks for it.",
+              "type": "string",
+              "in": ""
+            },
+            {
+              "name": "securedOn",
+              "label": "Secured on",
+              "help": "The address of the property it is secured on, as sent in properties. Where more than one property is sent and this is left out, the review asks for it.",
+              "type": "string",
+              "in": ""
+            },
+            {
+              "name": "accountLast4",
+              "label": "Last 4 digits of the account",
+              "help": "The last 4 digits of the loan's account number.",
+              "type": "string",
+              "in": ""
+            },
+            {
+              "name": "balanceCents",
+              "label": "Balance in cents",
+              "help": "What is owed, in cents, on balanceDate. Left out, the review asks for it.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "balanceDate",
+              "label": "Balance date",
+              "help": "The day balanceCents is at. Left out, the review asks for it.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "limitCents",
+              "label": "Limit in cents",
+              "help": "The loan's limit, in cents.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "ratePercent",
+              "label": "Rate percent",
+              "help": "The interest rate, from 0 to 100, such as 6.25. Left out, the review asks for it.",
+              "type": "number",
+              "in": ""
+            },
+            {
+              "name": "rateType",
+              "label": "Rate type",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "fixed",
+                  "label": "Fixed"
+                },
+                {
+                  "value": "variable",
+                  "label": "Variable"
+                }
+              ]
+            },
+            {
+              "name": "repaymentCents",
+              "label": "Repayment in cents",
+              "help": "Each repayment, in cents, paid each frequency. Left out on a principal and interest loan, the review asks for it.",
+              "type": "integer",
+              "in": ""
+            },
+            {
+              "name": "frequency",
+              "label": "Frequency",
+              "help": "How often the repayment is paid.",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "weekly",
+                  "label": "Weekly"
+                },
+                {
+                  "value": "fortnightly",
+                  "label": "Fortnightly"
+                },
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                }
+              ]
+            },
+            {
+              "name": "repaymentType",
+              "label": "Repayment type",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "principal_and_interest",
+                  "label": "Principal and interest"
+                },
+                {
+                  "value": "interest_only",
+                  "label": "Interest only"
+                }
+              ]
+            },
+            {
+              "name": "termsUntil",
+              "label": "Terms until",
+              "help": "When rateType is fixed, the day the fixed rate ends. Otherwise, the day interest only ends.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "maturesOn",
+              "label": "Matures on",
+              "help": "The day the loan ends. Left out, the review offers a worked end day to take or leave.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "borrowers",
+              "label": "Borrowers",
+              "help": "Up to 10. Who took the loan out, each by a name sent in people. Any other name is asked in the review, never made.",
+              "type": "object",
+              "in": "",
+              "list": true,
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Name",
+                  "help": "The borrower's name.",
+                  "type": "string",
+                  "in": "",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "livingExpenses",
+          "label": "Living expenses",
+          "help": "Up to 20. The household's living costs, sent with at least one person.",
+          "type": "object",
+          "in": "body",
+          "list": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": "Name",
+              "help": "What it is called, up to 200 characters.",
+              "type": "string",
+              "in": "",
+              "required": true
+            },
+            {
+              "name": "amountCents",
+              "label": "Amount in cents",
+              "help": "How much each time it is paid, in cents.",
+              "type": "integer",
+              "in": "",
+              "required": true
+            },
+            {
+              "name": "frequency",
+              "label": "Frequency",
+              "help": "yearly is taken as annual.",
+              "type": "string",
+              "in": "",
+              "required": true,
+              "choices": [
+                {
+                  "value": "weekly",
+                  "label": "Weekly"
+                },
+                {
+                  "value": "fortnightly",
+                  "label": "Fortnightly"
+                },
+                {
+                  "value": "monthly",
+                  "label": "Monthly"
+                },
+                {
+                  "value": "quarterly",
+                  "label": "Quarterly"
+                },
+                {
+                  "value": "annual",
+                  "label": "Annual"
+                },
+                {
+                  "value": "yearly",
+                  "label": "Yearly"
+                }
+              ]
+            },
+            {
+              "name": "effectiveFrom",
+              "label": "Effective from",
+              "help": "The day it starts.",
+              "type": "date",
+              "in": ""
+            },
+            {
+              "name": "category",
+              "label": "Category",
+              "help": "An income's alone: employment for pay from a job.",
+              "type": "string",
+              "in": "",
+              "choices": [
+                {
+                  "value": "employment",
+                  "label": "Employment"
+                },
+                {
+                  "value": "other",
+                  "label": "Other"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "operationId": true
+    },
+    {
+      "id": "startUpload",
+      "label": "Add document",
+      "help": "Uploads a PDF or photo for the client, read in the background until Drafts ready to review tells you its drafts are in the review.",
+      "kind": "action",
+      "method": "POST",
+      "path": "/clients/{portfolioId}/documents/uploads",
+      "permission": "documents",
+      "fields": [
+        {
+          "name": "portfolioId",
+          "label": "Client",
+          "help": "The client's id, from Add client, Find client or an event.",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "string",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "bytes",
+          "label": "Bytes",
+          "type": "integer",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "label": "Content type",
+          "type": "string",
+          "in": "body",
+          "required": true,
+          "choices": [
+            {
+              "value": "application/pdf",
+              "label": "application/pdf"
+            },
+            {
+              "value": "image/jpeg",
+              "label": "image/jpeg"
+            },
+            {
+              "value": "image/png",
+              "label": "image/png"
+            },
+            {
+              "value": "image/heic",
+              "label": "image/heic"
+            }
+          ]
+        },
+        {
+          "name": "sha256",
+          "label": "SHA-256",
+          "help": "The file's SHA-256, lower-case hex.",
+          "type": "string",
+          "in": "body",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "label": "Kind",
+          "help": "loan, owner or bank, where you know it.",
+          "type": "string",
+          "in": "body"
+        }
+      ],
+      "finish": "POST /clients/{portfolioId}/documents/uploads/{uploadId}"
+    }
+  ],
+  "events": [
+    {
+      "value": "report_ready",
+      "label": "Report sent",
+      "help": "Starts when your business sends a client a report, once for each document in it, with its PDF."
+    },
+    {
+      "value": "pack_ready",
+      "label": "Pack sent",
+      "help": "Starts when your business sends a client's accountant pack, with its PDF and spreadsheet."
+    },
+    {
+      "value": "request_completed",
+      "label": "Response ready",
+      "help": "Starts when a client sends their response to your request, with what came in and what is still missing."
+    },
+    {
+      "value": "report_email_sent",
+      "label": "Report email sent",
+      "help": "Starts when a report's email is sent, once for each email, with the report's ID."
+    },
+    {
+      "value": "report_email_failed",
+      "label": "Report email failed",
+      "help": "Starts when a report's email can't be sent and won't be tried again, with the report's ID."
+    },
+    {
+      "value": "client_added",
+      "label": "Client added",
+      "help": "Starts when a client is added to your business, by hand, from a file or by a tool.",
+      "needsRead": true
+    },
+    {
+      "value": "request_sent",
+      "label": "Request sent",
+      "help": "Starts when your business asks a client for records.",
+      "needsRead": true
+    },
+    {
+      "value": "rental_schedule_confirmed",
+      "label": "Rental schedule confirmed",
+      "help": "Starts when a client confirms a year's rental schedule.",
+      "needsRead": true
+    },
+    {
+      "value": "drafts_ready",
+      "label": "Drafts ready to review",
+      "help": "Starts when a client's drafts are ready to review, from a document or a tool.",
+      "needsRead": true
+    },
+    {
+      "value": "records_changed",
+      "label": "Records changed",
+      "help": "Starts once a client's records have stayed the same for ten minutes after a change, with each record that changed.",
+      "needsRead": true
+    },
+    {
+      "value": "coming_up",
+      "label": "Coming up",
+      "help": "Starts when a fixed rate or interest-only term ends within 90 days, and from 31 May before the financial year ends.",
+      "needsRead": true
+    },
+    {
+      "value": "result_ready",
+      "label": "Result ready",
+      "help": "Starts when a client's portfolio position or current cashflow moves, with its new figures.",
+      "needsRead": true
+    },
+    {
+      "value": "document_filed",
+      "label": "Document filed",
+      "help": "Starts when a client's document is kept in PropRetire, with its name, the records it's filed under and a link to open it.",
+      "needsRead": true
+    }
+  ],
+  "test": "GET /key",
+  "hook": "POST /hooks",
+  "unhook": "DELETE /hooks/{hookId}"
+}

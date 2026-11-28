@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-propretire",
+  "version": "1.0.0",
+  "description": "Adds and finds a PropRetire business's clients, adds drafts and documents, sends reports, and starts a workflow when something happens in the business.",
+  "keywords": [
+    "n8n-community-node-package",
+    "propretire",
+    "property",
+    "accountants"
+  ],
+  "license": "MIT",
+  "homepage": "https://www.propretire.com.au/integrations/n8n",
+  "author": {
+    "name": "PropRetire",
+    "email": "partners@propretire.com.au"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/propretire/n8n-nodes-propretire.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "n8n-node build && node --test test/*.test.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/PropRetireApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/PropRetire/PropRetire.node.js",
+      "dist/nodes/PropRetire/PropRetireTrigger.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.58.8",
+    "eslint": "9.39.4",
+    "n8n-workflow": "2.47.2",
+    "prettier": "3.8.3",
+    "typescript": "5.9.3"
+  }
+}
