@@ -169,6 +169,16 @@ test("a refusal says PropRetire's code, what the key needs and each field", asyn
   );
 });
 
+test('with Continue on fail, a refusal is an item n8n can send down its error output', async () => {
+  answer = () => ({ status: 403, body: { error: { code: 'key_cannot', params: { needs: 'send' } } } });
+  const [items] = await run(
+    { operation: 'sendReport', portfolioId: 'c', confirmedRecipientEmails: ['a@example.com'], documents: { items: [{ kind: 'portfolio_position' }] } },
+    { continueOnFail: () => true },
+  );
+  assert.deepEqual(items, [{ json: { error: 'PropRetire refused this: key_cannot', details: 'the key needs send' }, pairedItem: { item: 0 } }]);
+  assert.ok(Object.keys(items[0].json).every((key) => ['error', 'message', 'details'].includes(key)));
+});
+
 test('Add document starts an upload, posts the file with every field, and finishes it', async () => {
   seen = [];
   answer = (one) => {

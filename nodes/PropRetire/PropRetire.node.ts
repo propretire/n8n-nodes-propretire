@@ -259,8 +259,10 @@ export class PropRetire implements INodeType {
 					if (error instanceof NodeApiError) throw new NodeApiError(this.getNode(), error as unknown as JsonObject);
 					throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
 				}
+				// n8n's error output takes an item whose keys are only error,
+				// message and details.
 				out.push({
-					json: { error: (error as Error).message, description: (error as { description?: string }).description },
+					json: { error: (error as Error).message, details: (error as { description?: string }).description },
 					pairedItem: { item: i },
 				});
 			}
